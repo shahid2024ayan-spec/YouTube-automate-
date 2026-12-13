@@ -98,6 +98,8 @@ private class SecureSessionStore(context: Context) {
 private class NeonApi(context: Context) {
     private val secureStore = SecureSessionStore(context)
 
+    fun hasSavedSession(): Boolean = !secureStore.get("cookie").isNullOrBlank()
+
     private fun rawRequest(
         base: String,
         path: String,
@@ -113,6 +115,9 @@ private class NeonApi(context: Context) {
             setRequestProperty("Accept", "application/json")
             setRequestProperty("Origin", APP_ORIGIN)
             if (body != null) setRequestProperty("Content-Type", "application/json")
+            if (method == "POST" && path.contains("on_conflict=")) {
+                setRequestProperty("Prefer", "resolution=merge-duplicates,return=minimal")
+            }
             if (includeCookie) secureStore.get("cookie")?.let { setRequestProperty("Cookie", it) }
             if (!bearer.isNullOrBlank()) setRequestProperty("Authorization", "Bearer $bearer")
             if (body != null) doOutput = true
@@ -342,9 +347,7 @@ private fun YouTubeAutomateApp(context: Context) {
     }
 
     LaunchedEffect(Unit) {
-        if (context.getSharedPreferences("secure_session", Context.MODE_PRIVATE)
-                .getString("email", null) != null
-        ) {
+        if (api.hasSavedSession()) {
             busy = true
             try {
                 val session = api.restoreSession()
