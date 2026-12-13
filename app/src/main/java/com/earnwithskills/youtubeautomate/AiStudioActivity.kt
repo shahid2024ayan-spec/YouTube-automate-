@@ -212,6 +212,9 @@ private fun AiStudioScreen(token: String, onBack: () -> Unit) {
             val tags = job.optJSONArray("tags")?.let { arr -> (0 until arr.length()).joinToString(", ") { arr.optString(it) } }.orEmpty()
             val scenes = production.optJSONArray("scenes") ?: job.optJSONArray("scenes") ?: JSONArray()
             Text("Generated draft • Not published", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
+            val draftId = job.optString("id")
+            Text("Draft ID: $draftId", style = MaterialTheme.typography.bodySmall)
+            OutlinedButton(onClick = { copyText("Draft ID", draftId) }, enabled = draftId.isNotBlank()) { Text("Copy draft ID for approval") }
             Text("SEO title", style = MaterialTheme.typography.titleMedium)
             Text(title)
             OutlinedButton(onClick = { copyText("YouTube title", title) }) { Text("Copy title") }
