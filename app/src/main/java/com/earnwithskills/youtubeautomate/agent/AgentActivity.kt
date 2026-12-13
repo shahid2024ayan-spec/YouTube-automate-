@@ -89,7 +89,7 @@ class AgentActivity : ComponentActivity() {
         }
 
         Column(
-            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
+            Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text("YouTube AI Agent", style = MaterialTheme.typography.headlineMedium)

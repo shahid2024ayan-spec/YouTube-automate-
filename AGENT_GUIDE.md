@@ -26,7 +26,7 @@ Purani APK pehle uninstall karein (signing key alag ho sakti hai).
 Dono app mein paste karke "Save keys". Sirf Gemini key se bhi video ban jati hai.
 
 ## 3. YouTube connect (research + upload)
-1. GitHub repo > Settings > Secrets and variables > Actions > New secret. Name `KEYSTORE_BASE64`, value: di gayi keystore text file ka poora content. Phir Actions se build dobara chalayein.
+1. GitHub repo > Settings > Secrets and variables > Actions > New secret. Name `KEYSTORE_BASE64`, value: di gayi keystore text file ka poora content. Phir Actions mein latest run kholein aur "Re-run all jobs" dabayein.
 2. https://console.cloud.google.com > New project > "YouTube Data API v3" enable karein.
 3. OAuth consent screen: External, Testing mode, apna Gmail "Test users" mein add karein.
 4. Credentials > Create OAuth client ID > **Android**:
