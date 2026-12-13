@@ -1,6 +1,7 @@
 package com.earnwithskills.youtubeautomate
 
 import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
@@ -97,6 +98,8 @@ private class SecureSessionStore(context: Context) {
 
 private class NeonApi(context: Context) {
     private val secureStore = SecureSessionStore(context)
+
+    fun accessToken(): String = secureStore.get("jwt").orEmpty()
 
     fun hasSavedSession(): Boolean = !secureStore.get("cookie").isNullOrBlank()
 
@@ -414,6 +417,16 @@ private fun YouTubeAutomateApp(context: Context) {
         } else {
             Text("Signed in: $accountEmail", style = MaterialTheme.typography.bodyMedium)
             Text("Creator settings • Cloud sync enabled", style = MaterialTheme.typography.titleMedium)
+            Button(
+                onClick = {
+                    context.startActivity(
+                        Intent(context, AiStudioActivity::class.java)
+                            .putExtra("access_token", api.accessToken())
+                            .putExtra("account_email", accountEmail)
+                    )
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) { Text("Open AI Content Studio") }
 
             OutlinedTextField(
                 value = niche, onValueChange = { niche = it },
