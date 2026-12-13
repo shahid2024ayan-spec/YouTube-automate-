@@ -1,0 +1,11 @@
+{
+  "name": "youtube-automate-ai-backend",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "vercel dev"
+  },
+  "dependencies": {
+    "jose": "^5.9.6"
+  }
+}
