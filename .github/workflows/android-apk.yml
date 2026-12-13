@@ -3,7 +3,7 @@ name: Build Android APK
 on:
   workflow_dispatch:
   push:
-    branches: [ main, module-3-ai-agent ]
+    branches: [ main, module-3-ai-agent, modules-3-4-5-completion ]
 
 permissions:
   contents: read
@@ -45,5 +45,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: youtube-automate-module-3-debug-apk
+          name: youtube-automate-modules-3-5-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
