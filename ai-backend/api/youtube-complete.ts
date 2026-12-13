@@ -4,12 +4,16 @@ import { authenticate, handleError, send } from "./_lib";
 import { createCipheriv, randomBytes } from "node:crypto";
 
 function encryptToken(token: string) {
-  const key = Buffer.from(process.env.YOUTUBE_TOKEN_ENCRYPTION_KEY || "", "base64");
+  const key = Uint8Array.from(Buffer.from(process.env.YOUTUBE_TOKEN_ENCRYPTION_KEY || "", "base64"));
   if (key.length !== 32) throw new Error("YOUTUBE_TOKEN_ENCRYPTION_KEY must be a base64-encoded 32-byte key.");
-  const iv = randomBytes(12);
+  const iv = Uint8Array.from(randomBytes(12));
   const cipher = createCipheriv("aes-256-gcm", key, iv);
-  const encrypted = Buffer.concat([cipher.update(token, "utf8"), cipher.final(), cipher.getAuthTag()]);
-  return { ciphertext: encrypted.toString("base64"), iv: iv.toString("base64") };
+  const encryptedBytes = new Uint8Array([
+    ...cipher.update(token, "utf8"),
+    ...cipher.final(),
+    ...cipher.getAuthTag()
+  ]);
+  return { ciphertext: Buffer.from(encryptedBytes).toString("base64"), iv: Buffer.from(iv).toString("base64") };
 }
 
 async function dbUpsert(table: string, row: Record<string, unknown>, token: string) {
