@@ -5,9 +5,9 @@ Android-first YouTube workflow assistant. Modules 1 and 2 are implemented and bu
 ## Five-module roadmap
 - [x] Module 1: Android foundation and creator settings — BUILD VERIFIED
 - [x] Module 2: Neon authentication, encrypted sessions, private profile/settings — IMPLEMENTED + BUILD VERIFIED
-- [ ] Module 3: AI Agent — topic research, bilingual script, video storyboard, captions and SEO — IMPLEMENTATION BRANCH
-- [ ] Module 4: YouTube OAuth, approval workflow, scheduling and uploads
-- [ ] Module 5: payments, end-to-end testing and final APK release
+- [ ] Module 3: AI Agent — research, bilingual scripts, captions and SEO implemented; real MP4 cloud renderer and authenticated Gemini phone test remain
+- [ ] Module 4: YouTube OAuth flow, channel status, draft approval and schedule endpoints/screens implemented; OAuth credentials, MP4 renderer and scheduled upload worker remain
+- [ ] Module 5: PKR plan catalogue and manual JazzCash/Easypaisa payment-request foundation implemented; merchant verification, admin review flow, end-to-end tests and final APK remain
 
 ## Module 3 implementation
 - Android AI Content Studio opened from the signed-in dashboard.
@@ -69,3 +69,48 @@ Google News RSS is a lightweight no-key source, not a search-volume or viral-sco
 - Never enter a Google password into this app; YouTube uses Google OAuth in Module 4.
 - Real payment processing requires merchant onboarding and secure server integration.
 - Before public production release, replace the current localhost auth callback allowance with a verified app/web origin.
+
+## Modules 4–5 implementation branch
+
+Branch: `modules-3-4-5-completion`
+
+### Module 4
+- Android YouTube connection and approval screen: `YouTubeConnectActivity.kt`.
+- OAuth authorize endpoint: `POST /api/youtube-authorize`.
+- OAuth callback deep link: `GET /api/youtube-callback` → `youtubeautomate://oauth`.
+- Secure token exchange and encrypted refresh-token storage: `POST /api/youtube-complete`.
+- Channel status: `GET /api/youtube-status`.
+- Explicit draft approval: `POST /api/youtube-approve`.
+- Schedule approved drafts: `POST /api/youtube-schedule`.
+- No upload or public publishing happens merely by connecting the channel. Actual MP4 rendering and scheduled publishing worker are not yet implemented.
+
+### Module 5
+- Plan catalogue: `GET /api/billing-plans`.
+- Payment request: `POST /api/billing-request` for JazzCash/Easypaisa transaction references.
+- Private billing status: `GET /api/billing-status`.
+- This is a manual payment-review foundation, not a live payment gateway. A plan is not activated from a user-submitted reference alone. Merchant account details, payment verification/admin tooling and activation workflow remain prerequisites.
+
+### Required Vercel environment variables
+Existing:
+- `NEON_JWKS_URL`
+- `NEON_DATA_API_URL`
+
+Still required:
+- `GEMINI_API_KEY` — AI research and content generation.
+- `YOUTUBE_CLIENT_ID`
+- `YOUTUBE_CLIENT_SECRET`
+- `YOUTUBE_REDIRECT_URI` — must exactly match Google Cloud OAuth client redirect URI, e.g. `https://youtube-automate-ai-backend.vercel.app/api/youtube-callback`.
+- `OAUTH_STATE_SECRET` — long random secret (32+ bytes).
+- `YOUTUBE_TOKEN_ENCRYPTION_KEY` — base64-encoded random 32-byte key for refresh-token encryption.
+
+Do not put secrets in GitHub source, Android code or chat. Set them in Vercel project Settings → Environment Variables, then redeploy the backend.
+
+Google Cloud setup: enable YouTube Data API v3, configure the OAuth consent screen, and create a Web application OAuth client. Add the callback URL above to Authorized redirect URIs. If the app is in Testing mode, add the Google account as a test user.
+
+The Android app's custom callback scheme is `youtubeautomate://oauth`; it is registered in AndroidManifest.xml.
+
+### Important remaining work
+- Cloud MP4 rendering worker and durable video storage.
+- YouTube upload/publish worker, schedule runner and retry/idempotency handling.
+- Admin-side payment verification and subscription activation.
+- Final authenticated device tests, integration tests, production build and release.
