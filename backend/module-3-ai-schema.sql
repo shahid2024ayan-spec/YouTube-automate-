@@ -1,6 +1,26 @@
 -- Module 3: AI research and generated content library
 -- Safe to run more than once in the existing youtube-automate / neondb database.
 
+-- Ensure the base content table exists for clean installations too.
+CREATE TABLE IF NOT EXISTS public.ai_content_jobs (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id uuid NOT NULL DEFAULT auth.uid() REFERENCES neon_auth."user"(id) ON DELETE CASCADE,
+    content_type text NOT NULL CHECK (content_type IN ('short', 'long')),
+    topic text NOT NULL,
+    language text NOT NULL CHECK (language IN ('English', 'Urdu', 'Roman Urdu', 'English + Urdu')),
+    target_duration_seconds integer NOT NULL CHECK (target_duration_seconds BETWEEN 15 AND 3600),
+    status text NOT NULL DEFAULT 'draft',
+    idea text NOT NULL DEFAULT '',
+    script text NOT NULL DEFAULT '',
+    title text NOT NULL DEFAULT '',
+    description text NOT NULL DEFAULT '',
+    tags jsonb NOT NULL DEFAULT '[]'::jsonb,
+    thumbnail_prompt text NOT NULL DEFAULT '',
+    provider text NOT NULL DEFAULT 'gemini',
+    created_at timestamptz NOT NULL DEFAULT now(),
+    updated_at timestamptz NOT NULL DEFAULT now()
+);
+
 CREATE TABLE IF NOT EXISTS public.ai_research_runs (
     id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id uuid NOT NULL DEFAULT auth.uid()
