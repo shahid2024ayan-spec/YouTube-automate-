@@ -72,7 +72,7 @@ private fun AiStudioScreen(token: String, onBack: () -> Unit) {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("ai_studio", Context.MODE_PRIVATE) }
     val scope = rememberCoroutineScope()
-    var backendUrl by remember { mutableStateOf(prefs.getString("backend_url", "https://youtube-automate-ai-backend.vercel.app") ?: "") }
+    var backendUrl by remember { mutableStateOf(prefs.getString("backend_url", "https://youtube-automate-ai-backend-shahid2024ayan-2603.vercel.app") ?: "") }
     var niche by remember { mutableStateOf("Earn with Skills") }
     var topic by remember { mutableStateOf("") }
     var language by remember { mutableStateOf("English + Urdu") }
