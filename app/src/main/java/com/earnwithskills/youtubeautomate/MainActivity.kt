@@ -47,7 +47,7 @@ private data class CreatorSettings(
 private data class AuthSession(val email: String, val userId: String, val jwt: String)
 private data class HttpResult(val code: Int, val body: String, val jwt: String?)
 
-private class SecureSessionStore(context: Context) {
+internal class SecureSessionStore(context: Context) {
     private val prefs = context.getSharedPreferences("secure_session", Context.MODE_PRIVATE)
     private val alias = "youtube_automate_auth_key"
 
@@ -428,6 +428,13 @@ private fun YouTubeAutomateApp(context: Context) {
                 modifier = Modifier.fillMaxWidth()
             ) { Text("Open AI Content Studio") }
 
+            OutlinedButton(
+                onClick = {
+                    context.startActivity(Intent(context, YouTubeConnectActivity::class.java))
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) { Text("YouTube connection • approvals • scheduling") }
+
             OutlinedTextField(
                 value = niche, onValueChange = { niche = it },
                 label = { Text("Channel niche / topic") }, modifier = Modifier.fillMaxWidth(), singleLine = true
@@ -520,7 +527,7 @@ private fun YouTubeAutomateApp(context: Context) {
 
         Text(status, color = MaterialTheme.colorScheme.primary)
         Text(
-            "Module 2: account login, encrypted session storage aur per-user cloud settings. AI generation, YouTube upload aur payments aglay modules mein hain.",
+            "Modules 1–5: account, AI drafts, YouTube connection and approvals, and billing foundations. Final cloud rendering and live upload still require provider setup.",
             style = MaterialTheme.typography.bodySmall
         )
     }
