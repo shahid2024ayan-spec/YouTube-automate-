@@ -27,12 +27,14 @@ Android-first YouTube workflow assistant. Modules 1 and 2 are implemented and bu
 - `backend/module-3-ai-schema.sql` — research and content tables with RLS.
 - `app/src/main/java/com/earnwithskills/youtubeautomate/AiStudioActivity.kt` — Android AI Studio.
 
-### Module 3 setup still required
-1. Deploy the `ai-backend` directory to Vercel from the `module-3-ai-agent` branch.
-2. Add Vercel environment variables: `GEMINI_API_KEY`, `NEON_JWKS_URL`, and `NEON_DATA_API_URL`. Optional: `GEMINI_MODEL`.
-3. Run `backend/module-3-ai-schema.sql` once in the existing Neon `neondb` SQL Editor.
-4. Set the deployed backend URL in the Android AI Studio screen.
-5. Test research, generation, private database save and the APK on a real phone.
+### Module 3 cloud setup status
+- Vercel project created: `youtube-automate-ai-backend`.
+- API deployed and responding at https://youtube-automate-ai-backend.vercel.app (unauthenticated requests correctly return HTTP 401).
+- `NEON_JWKS_URL` and `NEON_DATA_API_URL` are configured in Vercel.
+- `backend/module-3-ai-schema.sql` has been applied to the existing Neon `neondb` database; private research table and additional production fields are ready.
+- Android AI Studio defaults to the verified backend URL.
+- Still required before AI generation can run: add `GEMINI_API_KEY` as a Sensitive environment variable in Vercel, then redeploy. Do not put this key in GitHub, Android, or chat.
+- Phone-level sign-in, research, generation and saved-library testing still pending.
 
 Google News RSS is a lightweight no-key source, not a search-volume or viral-score API. Gemini free-tier availability and quotas depend on Google's account/model limits. Video production plans are generated in this module; actual cloud MP4 rendering and YouTube publishing remain future work.
 
