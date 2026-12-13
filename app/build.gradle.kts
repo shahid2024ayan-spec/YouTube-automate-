@@ -12,8 +12,19 @@ android {
         applicationId = "com.earnwithskills.youtubeautomate"
         minSdk = 23
         targetSdk = 35
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "0.3.0"
+    }
+
+    // A fixed signing key (from a GitHub secret) keeps the SHA-1 that Google login needs.
+    val fixedKey = System.getenv("KEYSTORE_PATH")
+    if (!fixedKey.isNullOrBlank()) {
+        signingConfigs.getByName("debug") {
+            storeFile = file(fixedKey)
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
     }
 
     buildFeatures {
@@ -37,5 +48,9 @@ dependencies {
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-extended")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
+    implementation("androidx.media3:media3-transformer:1.5.1")
+    implementation("androidx.media3:media3-effect:1.5.1")
+    implementation("androidx.media3:media3-common:1.5.1")
+    implementation("com.google.android.gms:play-services-auth:21.3.0")
     debugImplementation("androidx.compose.ui:ui-tooling")
 }
