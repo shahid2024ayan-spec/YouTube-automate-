@@ -1,58 +1,69 @@
 # YouTube Automate
 
-Android-first YouTube workflow assistant. Modules 1 and 2 are implemented; the Module 2 debug APK has passed the GitHub Actions build.
+Android-first YouTube workflow assistant. Modules 1 and 2 are implemented and build-verified. Module 3 AI Agent implementation is in progress on the `module-3-ai-agent` branch.
 
-## Current status
-- [x] Module 1: Android app foundation and configurable creator settings — BUILD VERIFIED
-- [x] Module 2: Neon Managed Better Auth, encrypted Android session storage, per-user cloud profile/settings and PostgreSQL RLS — IMPLEMENTED + BUILD VERIFIED
-- [ ] Module 3: Research, script, video and SEO workflow
-- [ ] Module 4: YouTube OAuth, review and scheduling
-- [ ] Module 5: JazzCash/Easypaisa integration and end-to-end testing
+## Five-module roadmap
+- [x] Module 1: Android foundation and creator settings — BUILD VERIFIED
+- [x] Module 2: Neon authentication, encrypted sessions, private profile/settings — IMPLEMENTED + BUILD VERIFIED
+- [ ] Module 3: AI Agent — topic research, bilingual script, video storyboard, captions and SEO — IMPLEMENTATION BRANCH
+- [ ] Module 4: YouTube OAuth, approval workflow, scheduling and uploads
+- [ ] Module 5: payments, end-to-end testing and final APK release
 
-**Module 2 device check:** A real sign-up/sign-in and cloud round-trip still needs to be tested on a phone using a user's own email account. No test account has been created on the user's behalf.
+## Module 3 implementation
+- Android AI Content Studio opened from the signed-in dashboard.
+- Authenticated `POST /api/research`: Google News RSS headlines + Gemini analysis, with source links and explicit evergreen-hypothesis fallback.
+- Authenticated `POST /api/generate`: bilingual scripts, hook, title, description, tags, hashtags, thumbnail prompt, timed scenes, stock search terms, captions, voiceover and editing notes.
+- Authenticated `GET /api/jobs`: private creator library.
+- Gemini API key remains server-side in Vercel environment variables.
+- Neon Row Level Security isolates each creator's research and generated content.
+- All generated content is stored as a draft; Module 3 does not upload or publish.
+- Actual cloud MP4 rendering is a separate render-worker integration and is not represented as complete by the storyboard generator.
+
+### Module 3 files
+- `ai-backend/api/_lib.ts` — Neon JWT verification, Gemini helper, RSS parser and database helper.
+- `ai-backend/api/research.ts` — niche research.
+- `ai-backend/api/generate.ts` — script, video plan and SEO generation.
+- `ai-backend/api/jobs.ts` — private content library.
+- `backend/module-3-ai-schema.sql` — research and content tables with RLS.
+- `app/src/main/java/com/earnwithskills/youtubeautomate/AiStudioActivity.kt` — Android AI Studio.
+
+### Module 3 setup still required
+1. Deploy the `ai-backend` directory to Vercel from the `module-3-ai-agent` branch.
+2. Add Vercel environment variables: `GEMINI_API_KEY`, `NEON_JWKS_URL`, and `NEON_DATA_API_URL`. Optional: `GEMINI_MODEL`.
+3. Run `backend/module-3-ai-schema.sql` once in the existing Neon `neondb` SQL Editor.
+4. Set the deployed backend URL in the Android AI Studio screen.
+5. Test research, generation, private database save and the APK on a real phone.
+
+Google News RSS is a lightweight no-key source, not a search-volume or viral-score API. Gemini free-tier availability and quotas depend on Google's account/model limits. Video production plans are generated in this module; actual cloud MP4 rendering and YouTube publishing remain future work.
 
 ## Module 1 features
-- Set channel niche/topic and content language.
-- Configure daily Shorts and long-video counts.
-- Configure Shorts seconds and long-video minutes.
-- Configure preferred publishing time (24-hour format).
-- Choose whether review is required before publishing.
-- Settings are cached locally on this Android device and synced to the signed-in account in Module 2.
+- Channel niche/topic and content language.
+- Daily Shorts and long-video quantities.
+- Shorts and long-video target duration.
+- Preferred publishing time.
+- Review-before-publishing preference.
 
 ## Module 2 features
-- Email/password sign-up and sign-in using Neon Managed Better Auth.
-- Session cookie and JWT are encrypted at rest with Android Keystore AES-GCM.
+- Email/password sign-up and sign-in through Neon Managed Better Auth.
+- Android Keystore AES-GCM encrypted session storage.
 - Session restoration and sign-out.
-- Creator profile and settings stored in Neon PostgreSQL through the Neon Data API.
-- Each account is restricted to its own rows by PostgreSQL Row-Level Security (RLS).
-- Database schema and policies are documented in `backend/neon-schema.sql`.
+- Creator profile/settings stored in Neon PostgreSQL via Data API.
+- Owner-only PostgreSQL Row-Level Security.
 
 ## Backend
 - Neon project: `youtube-automate`
-- PostgreSQL: 17
-- Region: AWS Asia Pacific (Singapore)
 - Database: `neondb`
-- Auth: Neon Managed Better Auth (email/password)
-- Data API: enabled for the `public` schema
-- Application tables: `creator_profiles`, `creator_settings`
-- RLS: enabled on both tables with separate SELECT/INSERT/UPDATE/DELETE owner policies.
-
-The Auth and Data API base URLs are configured in the Android source. They are public service endpoints, not database credentials. No database password or server secret is embedded in the APK.
+- Auth: Neon Managed Better Auth
+- Data API: enabled for `public` schema
 
 ## Build verification
 - GitHub Actions workflow: **Build Android APK**
 - Module 1 run: https://github.com/shahid2024ayan-spec/YouTube-automate-/actions/runs/49017143178
 - Module 2 run: https://github.com/shahid2024ayan-spec/YouTube-automate-/actions/runs/49060424170
-- Module 2 result: successful; Gradle `assembleDebug` completed and the APK artifact was uploaded.
 - Package: `com.earnwithskills.youtubeautomate`
-- Version: `0.2.0`
 
-## Important security notes
-- Never enter your Google password into this app. YouTube access will use Google's OAuth consent flow in a later module.
-- No API keys or payment secrets belong in the Android app.
-- JazzCash/Easypaisa live payments require merchant onboarding and a secure server-side integration. Payment is not active yet.
-- AI/video generation providers may impose usage limits or charges. There is no promise of unlimited free generation.
-- The initial native auth client uses the Neon branch's localhost development origin allowance. Before public production release, replace it with a verified app/web origin and turn off localhost allowance.
-
-## Package
-`com.earnwithskills.youtubeautomate`
+## Security
+- Never put AI or YouTube API keys in the Android APK or GitHub source.
+- Never enter a Google password into this app; YouTube uses Google OAuth in Module 4.
+- Real payment processing requires merchant onboarding and secure server integration.
+- Before public production release, replace the current localhost auth callback allowance with a verified app/web origin.
